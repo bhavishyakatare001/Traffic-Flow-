@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Cache & Environment
+.cache/
+*/.cache/
+.env
+*/.env
+*.log
+
+# Build outputs
+dist/
+frontend/dist/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+ml-pipeline/__pycache__/
+ml-pipeline/processed/
+
+# OS specific
+.DS_Store
+Thumbs.db

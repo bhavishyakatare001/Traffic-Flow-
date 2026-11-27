@@ -1,0 +1,19 @@
+{
+  "mae": 236.32,
+  "rmse": 363.68,
+  "mape_percent": 11.58,
+  "r2": 0.9661,
+  "test_samples": 6583,
+  "architecture": {
+    "type": "2-Layer LSTM",
+    "input_features": 14,
+    "seq_len": 24,
+    "horizon": 6,
+    "hidden_sizes": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "fc_hidden": 32
+  }
+}

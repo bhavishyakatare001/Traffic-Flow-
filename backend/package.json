@@ -1,0 +1,30 @@
+{
+  "name": "traffic-forecasting-backend",
+  "version": "1.0.0",
+  "description": "Traffic Flow Forecasting REST API with ONNX Runtime inference",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node tests/api.test.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.0",
+    "express": "^4.21.0",
+    "mongoose": "^8.8.0",
+    "onnxruntime-node": "^1.19.0",
+    "zod": "^3.23.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.31.1": true
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0"
+  }
+}
