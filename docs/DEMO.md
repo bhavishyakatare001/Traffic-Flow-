@@ -1,5 +1,9 @@
 # Final Demonstration Guide
 
+**Live deployed dashboard:** [Open Traffic Flow Forecasting](https://traffic-flow-six.vercel.app/)
+
+Use the live dashboard for the faculty demonstration. The local setup below is a fallback if the deployment is unavailable.
+
 A 6-8 minute walkthrough covering approach, results and limitations. Figures referenced are in `docs/figures/`.
 
 ## Before you start
