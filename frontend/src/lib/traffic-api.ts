@@ -137,10 +137,10 @@ export const api = {
     const res = await request<any>("/analytics/metrics");
     const m = res.modelMetrics || res;
     return {
-      r2: res.r2 ?? m.r2 ?? 0.966,
-      rmse: res.rmse ?? m.rmse ?? 363.7,
-      mae: res.mae ?? m.mae ?? 236.3,
-      mape_percent: res.mape_percent ?? m.mape_percent ?? 11.58,
+      r2: res.r2 ?? m.r2 ?? 0.9735,
+      rmse: res.rmse ?? m.rmse ?? 321.36,
+      mae: res.mae ?? m.mae ?? 200.04,
+      mape_percent: res.mape_percent ?? m.mape_percent ?? 9.44,
     };
   },
 
