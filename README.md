@@ -1,5 +1,9 @@
 # Traffic Flow Forecasting
 
+**Live dashboard:** [Open Traffic Flow Forecasting](https://traffic-flow-six.vercel.app/)
+
+The deployed React dashboard provides six-hour traffic forecasts, congestion levels and weather scenarios.
+
 Deep learning forecasts of hourly highway traffic volume, from raw data to a deployed API and dashboard. An LSTM reads the previous 24 hours of traffic, weather and calendar features and predicts the next 6 hours on Interstate 94 (Minneapolis-St. Paul).
 
 ![One test week: forecast vs actual](docs/figures/06_forecast_vs_actual.png)
