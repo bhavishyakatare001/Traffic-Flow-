@@ -156,13 +156,36 @@ def fit_scaler(train_df: pd.DataFrame):
     return scaler, params
 
 
-def create_windows(data: np.ndarray, seq_len: int, horizon: int, target_idx: int):
-    """Create sliding windows: X=[seq_len, features], y=[horizon] target values."""
-    X, y = [], []
+def create_windows(data: np.ndarray, seq_len: int, horizon: int, target_idx: int,
+                   timestamps=None, return_index: bool = False):
+    """Create sliding windows: X=[seq_len, features], y=[horizon] target values.
+
+    If `timestamps` (datetime64 array aligned with `data`) is given, any window that
+    spans a gap in the hourly series is discarded. Without this, windows built across
+    the dataset's missing stretches (one is ~10 months long) would stitch together
+    hours that are not actually consecutive.
+
+    With `return_index=True`, also returns the start row of every kept window.
+    """
+    span = seq_len + horizon - 1
+    X, y, idx = [], [], []
+    dropped = 0
     for i in range(len(data) - seq_len - horizon + 1):
+        if timestamps is not None:
+            elapsed_h = (timestamps[i + span] - timestamps[i]) / np.timedelta64(1, "h")
+            if elapsed_h != span:
+                dropped += 1
+                continue
         X.append(data[i:i + seq_len])
         y.append(data[i + seq_len:i + seq_len + horizon, target_idx])
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
+        idx.append(i)
+    if timestamps is not None:
+        print(f"    dropped {dropped} window(s) that span a time gap")
+    X = np.array(X, dtype=np.float32)
+    y = np.array(y, dtype=np.float32)
+    if return_index:
+        return X, y, np.array(idx)
+    return X, y
 
 
 def main():
@@ -185,9 +208,10 @@ def main():
 
     # Create sliding windows
     print("Creating sliding windows...")
-    X_train, y_train = create_windows(train_scaled, SEQ_LEN, HORIZON, scaler_params["target_index"])
-    X_val, y_val = create_windows(val_scaled, SEQ_LEN, HORIZON, scaler_params["target_index"])
-    X_test, y_test = create_windows(test_scaled, SEQ_LEN, HORIZON, scaler_params["target_index"])
+    tidx = scaler_params["target_index"]
+    X_train, y_train = create_windows(train_scaled, SEQ_LEN, HORIZON, tidx, train_df["date_time"].values)
+    X_val, y_val = create_windows(val_scaled, SEQ_LEN, HORIZON, tidx, val_df["date_time"].values)
+    X_test, y_test = create_windows(test_scaled, SEQ_LEN, HORIZON, tidx, test_df["date_time"].values)
     print(f"  Windows: train={X_train.shape}, val={X_val.shape}, test={X_test.shape}")
 
     # Save processed data
