@@ -1,0 +1,270 @@
+{
+  "Persistence": {
+    "val": {
+      "mae": 1608.58,
+      "rmse": 2145.14,
+      "mape_percent": 99.75,
+      "r2": -0.1676,
+      "per_horizon_mae": [
+        594.5,
+        1077.9,
+        1510.9,
+        1872.7,
+        2166.5,
+        2429.0
+      ]
+    },
+    "test": {
+      "mae": 1585.92,
+      "rmse": 2112.5,
+      "mape_percent": 100.56,
+      "r2": -0.1445,
+      "per_horizon_mae": [
+        585.9,
+        1063.1,
+        1490.6,
+        1846.1,
+        2134.0,
+        2395.9
+      ]
+    }
+  },
+  "Seasonal naive (24h)": {
+    "val": {
+      "mae": 549.26,
+      "rmse": 1010.58,
+      "mape_percent": 24.72,
+      "r2": 0.7409,
+      "per_horizon_mae": [
+        547.9,
+        548.0,
+        548.5,
+        549.3,
+        550.4,
+        551.4
+      ]
+    },
+    "test": {
+      "mae": 566.73,
+      "rmse": 1031.11,
+      "mape_percent": 25.41,
+      "r2": 0.7273,
+      "per_horizon_mae": [
+        566.6,
+        566.6,
+        566.7,
+        566.7,
+        566.7,
+        567.1
+      ]
+    }
+  },
+  "Ridge": {
+    "val": {
+      "mae": 272.86,
+      "rmse": 408.91,
+      "mape_percent": 14.07,
+      "r2": 0.9576,
+      "per_horizon_mae": [
+        209.9,
+        267.1,
+        281.8,
+        285.0,
+        290.9,
+        302.5
+      ]
+    },
+    "test": {
+      "mae": 268.43,
+      "rmse": 401.33,
+      "mape_percent": 14.29,
+      "r2": 0.9587,
+      "per_horizon_mae": [
+        204.5,
+        262.0,
+        277.7,
+        281.3,
+        287.3,
+        297.8
+      ]
+    }
+  },
+  "Gradient boosting": {
+    "val": {
+      "mae": 202.55,
+      "rmse": 316.82,
+      "mape_percent": 9.23,
+      "r2": 0.9745,
+      "per_horizon_mae": [
+        162.1,
+        191.0,
+        204.5,
+        213.1,
+        218.8,
+        225.8
+      ]
+    },
+    "test": {
+      "mae": 199.61,
+      "rmse": 317.33,
+      "mape_percent": 9.65,
+      "r2": 0.9742,
+      "per_horizon_mae": [
+        157.5,
+        187.5,
+        201.3,
+        209.1,
+        217.0,
+        225.3
+      ]
+    }
+  },
+  "LSTM": {
+    "val": {
+      "mae": 203.62,
+      "rmse": 324.79,
+      "mape_percent": 9.1,
+      "r2": 0.9732,
+      "per_horizon_mae": [
+        177.3,
+        191.4,
+        202.3,
+        209.1,
+        216.5,
+        225.1
+      ]
+    },
+    "test": {
+      "mae": 200.04,
+      "rmse": 321.36,
+      "mape_percent": 9.44,
+      "r2": 0.9735,
+      "per_horizon_mae": [
+        174.1,
+        185.9,
+        200.1,
+        204.6,
+        210.9,
+        224.6
+      ]
+    }
+  },
+  "_lstm_error_analysis": {
+    "mae_by_target_hour": {
+      "0": 117.3,
+      "1": 93.4,
+      "2": 63.9,
+      "3": 60.7,
+      "4": 89.8,
+      "5": 201.0,
+      "6": 264.9,
+      "7": 284.5,
+      "8": 273.3,
+      "9": 228.3,
+      "10": 193.2,
+      "11": 176.8,
+      "12": 189.0,
+      "13": 198.2,
+      "14": 186.9,
+      "15": 214.1,
+      "16": 349.1,
+      "17": 265.2,
+      "18": 226.3,
+      "19": 178.5,
+      "20": 174.5,
+      "21": 246.6,
+      "22": 299.7,
+      "23": 224.6
+    },
+    "mae_weekday": 192.4,
+    "mae_weekend": 218.7,
+    "mae_rush_hour": 271.1,
+    "mae_non_rush": 176.3,
+    "mae_by_weather_at_forecast_origin": {
+      "Clear": {
+        "windows": 2366,
+        "mae": 187.4
+      },
+      "Clouds": {
+        "windows": 2005,
+        "mae": 186.2
+      },
+      "Drizzle": {
+        "windows": 102,
+        "mae": 189.0
+      },
+      "Haze": {
+        "windows": 155,
+        "mae": 239.3
+      },
+      "Mist": {
+        "windows": 573,
+        "mae": 191.8
+      },
+      "Rain": {
+        "windows": 766,
+        "mae": 189.2
+      },
+      "Snow": {
+        "windows": 410,
+        "mae": 363.1
+      },
+      "Thunderstorm": {
+        "windows": 148,
+        "mae": 179.4
+      }
+    },
+    "worst_1h_errors": [
+      {
+        "time": "2018-01-15 06:00:00",
+        "actual": 3637,
+        "predicted": 931
+      },
+      {
+        "time": "2018-05-21 13:00:00",
+        "actual": 2040,
+        "predicted": 4724
+      },
+      {
+        "time": "2018-01-17 15:00:00",
+        "actual": 3271,
+        "predicted": 5576
+      },
+      {
+        "time": "2018-01-22 16:00:00",
+        "actual": 1488,
+        "predicted": 3628
+      },
+      {
+        "time": "2018-03-05 17:00:00",
+        "actual": 1953,
+        "predicted": 4070
+      }
+    ]
+  },
+  "_serving_checks": {
+    "mae_training_rush_hour_definition": 200.04,
+    "mae_old_weekday_only_rush_hour_definition": 240.87,
+    "band_pm8pct_coverage_percent": 65.9,
+    "relative_half_width_for_80pct_coverage_percent": 12.8,
+    "relative_half_width_for_95pct_coverage_percent": 27.7,
+    "forward_filled_rows_in_test_split_percent": 0.3,
+    "forward_filled_rows_in_train_split_percent": 11.2
+  },
+  "_dataset": {
+    "raw_rows": 48204,
+    "cleaned_rows": 44079,
+    "date_range": [
+      "2012-10-02 09:00:00",
+      "2018-09-30 23:00:00"
+    ],
+    "windows": {
+      "train": 29380,
+      "val": 6554,
+      "test": 6583
+    },
+    "seq_len": 24,
+    "horizon": 6,
+    "n_features": 14
+  }
+}
