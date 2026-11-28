@@ -4,6 +4,10 @@ A 6-8 minute walkthrough covering approach, results and limitations. Figures ref
 
 ## Before you start
 
+Use the deployed dashboard: **https://traffic-flow-six.vercel.app/**. Open it a minute before presenting and request one test forecast, because free-tier backends can be slow on the first request.
+
+If the live site is unavailable, run it locally instead:
+
 ```bash
 cd backend && cp .env.example .env && npm install && node scripts/seed.js && npm start   # terminal 1
 cd frontend && npm install && npm run dev                                                 # terminal 2 (http://localhost:5173)
@@ -31,7 +35,7 @@ With no working MongoDB URI, the backend falls back to an in-memory database. Th
 
 ## 4. Live demo (1-2 min)
 
-1. Open the dashboard, pick the I-94 corridor.
+1. Open the deployed dashboard (https://traffic-flow-six.vercel.app/) and pick the I-94 corridor.
 2. Request a 6-hour forecast; show the predicted volumes, congestion level and peak warning.
 3. Click the **Snowstorm** preset and forecast again to show the weather damping rule's effect. Mention that this rule is hand-set, not learned.
 4. Optional: `GET /api/analytics/metrics` to show the stored test metrics.

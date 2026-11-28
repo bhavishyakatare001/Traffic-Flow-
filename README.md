@@ -4,6 +4,8 @@ Deep learning forecasts of hourly highway traffic volume, from raw data to a dep
 
 ![One test week: forecast vs actual](docs/figures/06_forecast_vs_actual.png)
 
+**Live demo:** [https://traffic-flow-six.vercel.app/](https://traffic-flow-six.vercel.app/) (FlowCast dashboard)
+
 ## Results at a glance
 
 Held-out test period (2017-12-29 to 2018-09-30, 6,583 windows), vehicles per hour:
