@@ -1,10 +1,10 @@
 # API Contract — Traffic Flow Forecasting Backend
 
-> **Base URL:** `http://localhost:5000/api` (local dev) or `https://<your-render-app>.onrender.com/api` (Render production)  
+> **Base URL:** `http://localhost:5000/api` by default in local development. The frontend can target a deployed backend by setting `VITE_API_URL` to its `/api` base URL at build time.  
 > **CORS:** Enabled for all origins by default (`CORS_ORIGIN=*` or specific domain).  
 > **Content-Type:** `application/json`
 
----33
+---
 
 ## Quick Reference Table
 
@@ -302,19 +302,19 @@ Returns offline test set validation metrics and live database congestion distrib
 {
   "success": true,
   "modelMetrics": {
-    "mae": 236.32,
-    "rmse": 363.68,
-    "mape_percent": 11.58,
-    "r2": 0.9661,
+    "mae": 200.04,
+    "rmse": 321.36,
+    "mape_percent": 9.44,
+    "r2": 0.9735,
     "test_samples": 6583,
     "architecture": {
-      "type": "2-Layer LSTM",
+      "type": "Enhanced Multi-Scale LSTM",
       "input_features": 14,
       "seq_len": 24,
       "horizon": 6,
       "hidden_sizes": [128, 64],
       "dropout": 0.2,
-      "fc_hidden": 32
+      "fc_hidden": 64
     }
   },
   "congestionDistribution": {
@@ -330,22 +330,6 @@ Returns offline test set validation metrics and live database congestion distrib
 
 ---
 
-## Frontend Integration Snippet (React / Lovable)
+## Frontend configuration
 
-```typescript
-// services/trafficApi.ts
-import axios from "axios";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
-
-export const trafficApi = {
-  getHealth: () => axios.get(`${API_BASE}/health`).then(r => r.data),
-  getRoads: () => axios.get(`${API_BASE}/roads`).then(r => r.data),
-  getHistory: (roadId: string, hours = 48) =>
-    axios.get(`${API_BASE}/history/${roadId}?hours=${hours}`).then(r => r.data),
-  postForecast: (payload: { roadId: string; targetDateTime?: string; manualWeather?: any }) =>
-    axios.post(`${API_BASE}/forecast`, payload).then(r => r.data),
-  getRecentForecasts: () => axios.get(`${API_BASE}/forecasts/recent`).then(r => r.data),
-  getAnalytics: () => axios.get(`${API_BASE}/analytics/metrics`).then(r => r.data),
-};
-```
+The React client uses the Fetch API in `frontend/src/lib/traffic-api.ts`. Set `VITE_API_URL` to the backend API base URL (including `/api`) before building the frontend. If it is not set, the client defaults to `http://localhost:5000/api`.
