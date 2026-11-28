@@ -668,11 +668,11 @@ export function Dashboard() {
                     <Target className="h-3.5 w-3.5 text-indigo-400" />
                   </div>
                   <div className="mt-2 flex items-baseline gap-1.5">
-                    <span className="font-mono text-3xl font-extrabold text-indigo-300">95%</span>
-                    <span className="text-xs text-slate-400">confidence band</span>
+                    <span className="font-mono text-3xl font-extrabold text-indigo-300">66%</span>
+                    <span className="text-xs text-slate-400">of test actuals inside band</span>
                   </div>
                   <div className="mt-2 text-xs text-slate-400">
-                    Tolerance: <span className="font-mono text-slate-200">±8% RMSE</span>
+                    Band: <span className="font-mono text-slate-200">±8% of forecast</span>
                   </div>
                 </div>
               </div>
@@ -774,7 +774,7 @@ export function Dashboard() {
                       {/* Confidence Band */}
                       {p.confidence && (
                         <div className="mt-2.5 border-t border-white/5 pt-2 text-[10px] text-slate-400">
-                          <span>95% CI: </span>
+                          <span>±8% band: </span>
                           <span className="font-mono text-slate-300">
                             {p.confidence.lower.toLocaleString()} – {p.confidence.upper.toLocaleString()}
                           </span>

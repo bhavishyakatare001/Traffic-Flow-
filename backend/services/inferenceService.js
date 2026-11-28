@@ -118,7 +118,9 @@ function buildFeatureVector(record, roadMultiplier = 1.0) {
     month_sin: Math.sin((2 * Math.PI * month) / 12),
     month_cos: Math.cos((2 * Math.PI * month) / 12),
     is_weekend: pyDow >= 5 ? 1 : 0,
-    is_rush_hour: (pyDow < 5 && ((hour >= 7 && hour < 10) || (hour >= 16 && hour < 19))) ? 1 : 0,
+    // Must match ml-pipeline/preprocess.py exactly: rush hour is defined by hour of day only,
+    // with no weekday condition. A weekday-only version here made test MAE 20% worse.
+    is_rush_hour: ((hour >= 7 && hour < 10) || (hour >= 16 && hour < 19)) ? 1 : 0,
     is_holiday: record.isHoliday || record.is_holiday ? 1 : 0,
     traffic_volume: normalizedVolume,
   };
@@ -199,7 +201,8 @@ async function predict(history, road, futureWeather = [], baseDate = new Date())
     const deltaPctFromPrev = prevVolume > 0 ? Math.round((deltaFromPrev / prevVolume) * 1000) / 10 : 0;
     prevVolume = volume;
 
-    // 95% Confidence bounds (calibrated from test set RMSE)
+    // Heuristic +/-8% band around the forecast. On the held-out test set it contains the
+    // actual value ~66% of the time (see docs/REPORT.md), so it is NOT a 95% interval.
     const margin = Math.round(volume * 0.08);
     const confidence = {
       lower: Math.max(0, volume - margin),
