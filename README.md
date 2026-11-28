@@ -2,7 +2,7 @@
 
 **Live dashboard:** [Open Traffic Flow Forecasting](https://traffic-flow-six.vercel.app/)
 
-The deployed React dashboard provides six-hour traffic forecasts, congestion levels and weather scenarios.
+The dashboard is deployed on Vercel and provides six-hour traffic forecasts, congestion levels and weather scenarios. The frontend reads its API base URL from `VITE_API_URL`; without that variable it uses `http://localhost:5000/api` for local development.
 
 Deep learning forecasts of hourly highway traffic volume, from raw data to a deployed API and dashboard. An LSTM reads the previous 24 hours of traffic, weather and calendar features and predicts the next 6 hours on Interstate 94 (Minneapolis-St. Paul).
 
@@ -67,6 +67,7 @@ docs/                    Report, dataset, experiments, demo guide, figures, resu
 ```bash
 cd ml-pipeline
 pip install -r requirements.txt
+# Download the UCI CSV linked below and place it at data/Metro_Interstate_Traffic_Volume.csv
 python preprocess.py     # writes processed arrays and ../backend/ml_artifacts/scaler_params.json
 python train.py          # trains the LSTM, exports ONNX (requires PyTorch)
 python experiments.py    # reproduces every table and figure in docs/
@@ -126,4 +127,4 @@ See [docs/REPORT.md](docs/REPORT.md) for the full discussion and next steps.
 
 ## Data
 
-Metro Interstate Traffic Volume, UCI Machine Learning Repository. Hourly westbound I-94 volume at MN DOT ATR station 301 with weather and holiday data, 2012-2018.
+The raw CSV is not committed to this repository. Download **Metro Interstate Traffic Volume** from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) and place it at `ml-pipeline/data/Metro_Interstate_Traffic_Volume.csv` before running preprocessing. The dataset is Metro Interstate Traffic Volume, UCI Machine Learning Repository. Hourly westbound I-94 volume at MN DOT ATR station 301 with weather and holiday data, 2012-2018.
