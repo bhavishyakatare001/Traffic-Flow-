@@ -323,7 +323,7 @@ exports.getAnalyticsMetrics = async (req, res) => {
       "ml_artifacts",
       "model_metrics.json"
     );
-    let modelMetrics = { r2: 0.9661, rmse: 363.68, mae: 236.32, mape_percent: 11.58 };
+    let modelMetrics = { r2: 0.9735, rmse: 321.36, mae: 200.04, mape_percent: 9.44 };
     if (fs.existsSync(metricsPath)) {
       modelMetrics = JSON.parse(fs.readFileSync(metricsPath, "utf-8"));
     }
