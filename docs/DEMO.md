@@ -8,12 +8,30 @@ A 6-8 minute walkthrough covering approach, results and limitations. Figures ref
 
 ## Before you start
 
+The live dashboard is the simplest option. If you need to run the project locally, use two terminals.
+
+**Terminal 1 — backend**
+
 ```bash
-cd backend && cp .env.example .env && npm install && node scripts/seed.js && npm start   # terminal 1
-cd frontend && npm install && npm run dev                                                 # terminal 2 (http://localhost:5173)
+cd backend
+npm install
+cp .env.example .env
+npm start
 ```
 
-With no working MongoDB URI, the backend falls back to an in-memory database. That server may download a MongoDB binary on its first run, so do one full dry run with internet access before presenting. Keep `docs/figures/04_model_comparison.png` and `06_forecast_vs_actual.png` open as a backup if the live demo fails.
+The server connects to MongoDB using `MONGO_URI`. If it is unset or left as the example placeholder, local development uses `mongodb-memory-server` (which may download a MongoDB binary on first run). The server also auto-seeds the road and history data when the database is empty.
+
+**Terminal 2 — frontend**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Set `VITE_API_URL` to your backend's `/api` base URL when it is not running at `http://localhost:5000/api`.
+
+Before presenting, make one full local run with internet access if you plan to use the fallback database. Keep `docs/figures/04_model_comparison.png` and `06_forecast_vs_actual.png` open as a backup if the live demo fails.
 
 ## 1. The problem (1 min)
 
