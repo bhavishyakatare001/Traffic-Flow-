@@ -1,11 +1,11 @@
 {
-  "mae": 236.32,
-  "rmse": 363.68,
-  "mape_percent": 11.58,
-  "r2": 0.9661,
+  "mae": 200.04,
+  "rmse": 321.36,
+  "mape_percent": 9.44,
+  "r2": 0.9735,
   "test_samples": 6583,
   "architecture": {
-    "type": "2-Layer LSTM",
+    "type": "Enhanced Multi-Scale LSTM",
     "input_features": 14,
     "seq_len": 24,
     "horizon": 6,
@@ -14,6 +14,6 @@
       64
     ],
     "dropout": 0.2,
-    "fc_hidden": 32
+    "fc_hidden": 64
   }
 }

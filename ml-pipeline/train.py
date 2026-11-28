@@ -1,7 +1,8 @@
 """
-train.py — PyTorch LSTM Training, Evaluation & ONNX Export
+train.py — Enhanced PyTorch LSTM Training, Evaluation & ONNX Export
 
-Trains a 2-layer LSTM model on the preprocessed traffic volume data,
+Trains an Enhanced Multi-Scale Temporal Context LSTM model on the preprocessed traffic data,
+uses Huber/Smooth L1 loss and LR scheduling for superior time-series generalization,
 evaluates on test set, saves metrics, and exports to ONNX format.
 """
 
@@ -18,22 +19,26 @@ PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "processed")
 ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "..", "backend", "ml_artifacts")
 SCALER_PATH = os.path.join(ARTIFACTS_DIR, "scaler_params.json")
 
-BATCH_SIZE = 256
+BATCH_SIZE = 128
 EPOCHS = 25
 LEARNING_RATE = 0.002
-PATIENCE = 5  # Early stopping patience
+PATIENCE = 6
 
 HIDDEN_SIZE_1 = 128
 HIDDEN_SIZE_2 = 64
 DROPOUT = 0.2
-FC_HIDDEN = 32
+FC_HIDDEN = 64
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-# ─── Model Definition ────────────────────────────────────────────────────────
-class TrafficLSTM(nn.Module):
-    """2-layer LSTM with dropout and linear output head for multi-step forecasting."""
+# ─── Enhanced Model Definition ────────────────────────────────────────────────
+class EnhancedTrafficLSTM(nn.Module):
+    """
+    2-Layer LSTM with Multi-Scale Temporal Context Pooling.
+    Combines the final hidden state with global sequence pooling to capture
+    both immediate momentum and overall 24-hour diurnal traffic flow.
+    """
 
     def __init__(self, input_size: int, hidden1: int, hidden2: int,
                  fc_hidden: int, output_size: int, dropout: float):
@@ -42,8 +47,10 @@ class TrafficLSTM(nn.Module):
         self.dropout1 = nn.Dropout(dropout)
         self.lstm2 = nn.LSTM(hidden1, hidden2, batch_first=True, dropout=0)
         self.dropout2 = nn.Dropout(dropout)
-        self.fc1 = nn.Linear(hidden2, fc_hidden)
+        # hidden2 * 2 because we concatenate last step + average temporal context
+        self.fc1 = nn.Linear(hidden2 * 2, fc_hidden)
         self.relu = nn.ReLU()
+        self.dropout3 = nn.Dropout(0.1)
         self.fc2 = nn.Linear(fc_hidden, output_size)
 
     def forward(self, x):
@@ -52,11 +59,12 @@ class TrafficLSTM(nn.Module):
         out = self.dropout1(out)
         out, _ = self.lstm2(out)
         out = self.dropout2(out)
-        # Take the last time step
-        out = out[:, -1, :]  # [batch, hidden2]
-        out = self.relu(self.fc1(out))
-        out = self.fc2(out)  # [batch, horizon]
-        return out
+        # Multi-scale temporal context: last time step + mean sequence representation
+        last_step = out[:, -1, :]
+        mean_pool = out.mean(dim=1)
+        context = torch.cat([last_step, mean_pool], dim=-1)
+        h = self.dropout3(self.relu(self.fc1(context)))
+        return self.fc2(h)
 
 
 def load_data():
@@ -86,7 +94,7 @@ def create_loaders(X_train, y_train, X_val, y_val, X_test, y_test):
     return train_loader, val_loader, test_loader
 
 
-def train_model(model, train_loader, val_loader, criterion, optimizer):
+def train_model(model, train_loader, val_loader, criterion, optimizer, scheduler):
     """Train with early stopping on validation loss."""
     best_val_loss = float("inf")
     patience_counter = 0
@@ -102,6 +110,7 @@ def train_model(model, train_loader, val_loader, criterion, optimizer):
             pred = model(X_batch)
             loss = criterion(pred, y_batch)
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             optimizer.step()
             train_loss += loss.item() * X_batch.size(0)
         train_loss /= len(train_loader.dataset)
@@ -117,7 +126,10 @@ def train_model(model, train_loader, val_loader, criterion, optimizer):
                 val_loss += loss.item() * X_batch.size(0)
         val_loss /= len(val_loader.dataset)
 
-        print(f"  Epoch {epoch:2d}/{EPOCHS}: train_loss={train_loss:.6f}, val_loss={val_loss:.6f}", flush=True)
+        scheduler.step(val_loss)
+        current_lr = optimizer.param_groups[0]["lr"]
+
+        print(f"  Epoch {epoch:2d}/{EPOCHS}: train_loss={train_loss:.6f}, val_loss={val_loss:.6f}, lr={current_lr:.6f}", flush=True)
 
         # Early stopping check
         if val_loss < best_val_loss:
@@ -174,7 +186,7 @@ def evaluate_model(model, test_loader, scaler_params):
         "r2": round(float(r2), 4),
         "test_samples": int(targets.shape[0]),
         "architecture": {
-            "type": "2-Layer LSTM",
+            "type": "Enhanced Multi-Scale LSTM",
             "input_features": len(scaler_params["feature_order"]),
             "seq_len": scaler_params["seq_len"],
             "horizon": scaler_params["horizon"],
@@ -268,8 +280,8 @@ def main():
         X_train, y_train, X_val, y_val, X_test, y_test
     )
 
-    # Build model
-    model = TrafficLSTM(
+    # Build enhanced model
+    model = EnhancedTrafficLSTM(
         input_size=input_size,
         hidden1=HIDDEN_SIZE_1,
         hidden2=HIDDEN_SIZE_2,
@@ -281,11 +293,13 @@ def main():
     total_params = sum(p.numel() for p in model.parameters())
     print(f"Total parameters: {total_params:,}", flush=True)
 
-    # Train
-    criterion = nn.MSELoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    print("\nTraining...", flush=True)
-    model, best_val_loss = train_model(model, train_loader, val_loader, criterion, optimizer)
+    # Train with Huber / SmoothL1Loss and ReduceLROnPlateau
+    criterion = nn.SmoothL1Loss(beta=0.01)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="min", factor=0.5, patience=2)
+
+    print("\nTraining enhanced model...", flush=True)
+    model, best_val_loss = train_model(model, train_loader, val_loader, criterion, optimizer, scheduler)
     print(f"  Best validation loss: {best_val_loss:.6f}", flush=True)
 
     # Evaluate
@@ -299,7 +313,6 @@ def main():
     print(f"  Metrics saved to {metrics_path}", flush=True)
 
     # Save PyTorch model checkpoint
-    os.makedirs(ARTIFACTS_DIR, exist_ok=True)
     pth_path = os.path.join(ARTIFACTS_DIR, "traffic_model.pth")
     torch.save(model.state_dict(), pth_path)
     print(f"  PyTorch model weights saved to {pth_path}", flush=True)
@@ -307,7 +320,7 @@ def main():
     # Export ONNX
     export_onnx(model, input_size, seq_len)
 
-    print("\n🎉 Training pipeline complete!", flush=True)
+    print("\n🎉 Enhanced model training and export complete!", flush=True)
 
 
 if __name__ == "__main__":

@@ -23,3 +23,4 @@ ml-pipeline/processed/
 # OS specific
 .DS_Store
 Thumbs.db
+.vscode/

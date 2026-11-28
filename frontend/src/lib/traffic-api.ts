@@ -1,7 +1,7 @@
 /**
  * traffic-api.ts — API Client & Adapter for FlowCast Backend
  *
- * Connects the Lovable React Dashboard to the Node.js/Express ONNX backend.
+ * Connects the FlowCast React Dashboard to the Node.js/Express ONNX backend.
  */
 
 export type Congestion = "Low" | "Moderate" | "High" | "Severe";
@@ -10,23 +10,53 @@ export interface Road {
   id: string;
   name: string;
   code?: string;
+  corridor?: string;
+  lanes?: number;
+  speedLimitKmh?: number;
   maxHourlyCapacity?: number;
+  capacityMultiplier?: number;
 }
 
 export interface HistoryPoint {
   timestamp: string;
   volume: number;
+  congestion_level?: Congestion;
 }
 
 export interface PredictionPoint {
   timestamp: string;
   volume: number;
   congestion_level: Congestion;
+  congestion_percent?: number;
+  confidence?: {
+    lower: number;
+    upper: number;
+  };
+  deltaFromPrev?: number;
+  deltaPctFromPrev?: number;
+  weather?: {
+    tempC: number;
+    rain1h: number;
+    snow1h: number;
+    cloudsAll: number;
+  };
 }
 
 export interface ForecastRes {
   predictions: PredictionPoint[];
   peak_congestion_level: Congestion;
+  currentVolume?: number;
+  generatedAt?: string;
+  recommendation?: string;
+  peakWarning?: {
+    peakVolume: number;
+    peakHour: string;
+    congestionLevel: Congestion;
+    congestionPercent: number;
+    recommendation?: string;
+    message?: string;
+  };
+  road?: Road;
 }
 
 export interface RecentForecast {
@@ -85,7 +115,11 @@ export const api = {
       id: r.id || r._id,
       name: r.name,
       code: r.code,
+      corridor: r.corridor,
+      lanes: r.lanes,
+      speedLimitKmh: r.speedLimitKmh,
       maxHourlyCapacity: r.maxHourlyCapacity,
+      capacityMultiplier: r.capacityMultiplier,
     }));
   },
 
@@ -95,6 +129,7 @@ export const api = {
     return (res.data || []).map((h) => ({
       timestamp: h.timestamp,
       volume: h.volume ?? h.trafficVolume ?? 0,
+      congestion_level: h.congestion_level ?? h.congestionLevel ?? "Low",
     }));
   },
 
@@ -154,6 +189,11 @@ export const api = {
       timestamp: p.timestamp,
       volume: p.volume ?? p.predictedVolume ?? 0,
       congestion_level: p.congestion_level ?? p.congestionLevel ?? "Low",
+      congestion_percent: p.congestion_percent ?? p.congestionPercent ?? 0,
+      confidence: p.confidence,
+      deltaFromPrev: p.deltaFromPrev,
+      deltaPctFromPrev: p.deltaPctFromPrev,
+      weather: p.weather,
     }));
 
     const peak =
@@ -165,6 +205,11 @@ export const api = {
     return {
       predictions,
       peak_congestion_level: peak,
+      currentVolume: res.currentVolume,
+      generatedAt: res.generatedAt || new Date().toISOString(),
+      recommendation: res.recommendation,
+      peakWarning: res.peakWarning,
+      road: res.road,
     };
   },
 };

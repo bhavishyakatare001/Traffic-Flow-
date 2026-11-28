@@ -186,17 +186,19 @@ exports.runForecast = async (req, res) => {
     }
 
     // Run ONNX inference
-    const { predictions, peakWarning } = await inferenceService.predict(
+    const { predictions, peakWarning, recommendation } = await inferenceService.predict(
       history,
       road,
       futureWeather,
       targetDate
     );
 
+    const generatedAt = new Date();
+
     // Save forecast log to MongoDB
     const log = await ForecastLog.create({
       roadSegmentId: roadId,
-      requestedAt: new Date(),
+      requestedAt: generatedAt,
       inputWeather: {
         tempC: tempC ?? 20,
         rain1h: rain1h ?? 0,
@@ -206,8 +208,11 @@ exports.runForecast = async (req, res) => {
         source: hasManualWeather ? "manual" : "open-meteo",
       },
       predictions,
-      modelVersion: "1.0.0",
+      modelVersion: "1.2.0",
     });
+
+    const currentObserved = history[history.length - 1];
+    const currentVolume = currentObserved ? (currentObserved.trafficVolume ?? currentObserved.volume ?? 0) : 0;
 
     // Formatted predictions supporting both camelCase and snake_case
     const formattedPredictions = predictions.map((p) => ({
@@ -218,6 +223,10 @@ exports.runForecast = async (req, res) => {
       congestionLevel: p.congestionLevel,
       congestion_percent: p.congestionPercent,
       congestionPercent: p.congestionPercent,
+      confidence: p.confidence,
+      deltaFromPrev: p.deltaFromPrev,
+      deltaPctFromPrev: p.deltaPctFromPrev,
+      weather: p.weather,
     }));
 
     // Find peak congestion level across predictions
@@ -226,6 +235,8 @@ exports.runForecast = async (req, res) => {
     // Return response satisfying both Lovable frontend and API contract
     res.json({
       success: true,
+      generatedAt: generatedAt.toISOString(),
+      currentVolume,
       road: {
         id: road._id.toString(),
         _id: road._id,
@@ -248,6 +259,7 @@ exports.runForecast = async (req, res) => {
       predictions: formattedPredictions,
       peak_congestion_level: peakLevel,
       peakWarning,
+      recommendation,
       forecastLogId: log._id.toString(),
     });
   } catch (error) {
